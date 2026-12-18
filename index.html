@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hvojik | info</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #030303;
+    --bg-soft: #0a0a0a;
+    --card: rgba(255,255,255,0.025);
+    --card-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.32);
+    --text: #fafafa;
+    --muted: #8b8b8b;
+    --dim: #5a5a5a;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 72px 20px 110px;
+    position: relative;
+    transition: padding .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ===== ПЕРЕКЛЮЧАТЕЛЬ ПК / ТЕЛЕФОН ===== */
+  .view-switch {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    backdrop-filter: blur(16px) saturate(130%);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    box-shadow: 0 10px 34px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset;
+  }
+  .view-switch button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #9a9a9a;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+    white-space: nowrap;
+  }
+  .view-switch button svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .view-switch button:hover { color: #e6e6e6; }
+  .view-switch button.active {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 20px rgba(255,255,255,0.35);
+  }
+
+  /* ===== РЕЖИМ ТЕЛЕФОНА ===== */
+  body.mobile-view {
+    padding: 40px 10px 60px;
+  }
+  body.mobile-view .container {
+    max-width: 390px;
+  }
+  body.mobile-view .logo {
+    font-size: 2.1rem;
+  }
+  body.mobile-view .tagline {
+    font-size: 0.8rem;
+  }
+  body.mobile-view .privates {
+    grid-template-columns: 1fr;
+  }
+  body.mobile-view .links a {
+    padding: 14px 16px;
+    font-size: 0.9rem;
+  }
+  body.mobile-view .card {
+    padding: 18px;
+  }
+  body.mobile-view .ad-card {
+    padding: 18px;
+  }
+  body.mobile-view .ad-list li {
+    padding: 11px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  body.mobile-view .ad-pay {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  body.mobile-view .view-switch {
+    top: 10px;
+    right: 10px;
+  }
+  body.mobile-view .view-switch button {
+    padding: 7px 11px;
+    font-size: 0.6rem;
+  }
+
+  /* ================= ФОН ================= */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .bg-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,0.09), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 100%, rgba(255,255,255,0.04), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 90%, rgba(255,255,255,0.04), transparent 60%),
+      radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+  }
+
+  .bg-noise {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .cursor-glow {
+    position: fixed;
+    width: 800px;
+    height: 800px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 38%, transparent 68%);
+    transition: opacity .35s;
+    opacity: 0;
+    will-change: left, top;
+    mix-blend-mode: screen;
+  }
+
+  .click-ripple {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.5);
+    pointer-events: none;
+    z-index: 0;
+    transform: translate(-50%, -50%);
+    animation: ripple 0.9s cubic-bezier(.2,.6,.3,1) forwards;
+  }
+  @keyframes ripple {
+    from { width: 0; height: 0; opacity: 0.85; border-width: 1.5px; }
+    to   { width: 600px; height: 600px; opacity: 0; border-width: 0.5px; }
+  }
+
+  .container {
+    width: 100%;
+    max-width: 760px;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    transition: max-width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: reveal .85s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .d1 { animation-delay: .05s; }
+  .d2 { animation-delay: .13s; }
+  .d3 { animation-delay: .21s; }
+  .d4 { animation-delay: .29s; }
+  .d5 { animation-delay: .37s; }
+  .d6 { animation-delay: .45s; }
+  .d7 { animation-delay: .53s; }
+  .d8 { animation-delay: .61s; }
+  .d9 { animation-delay: .69s; }
+  .d10 { animation-delay: .77s; }
+
+  .logo-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: clamp(2.2rem, 7vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    background: linear-gradient(175deg, #ffffff 20%, #b8b8b8 60%, #6a6a6a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 26px rgba(255,255,255,0.12));
+    transition: font-size .4s;
+  }
+  .logo .sep {
+    font-weight: 200;
+    color: #444;
+    -webkit-text-fill-color: #444;
+    font-size: .85em;
+  }
+  .logo .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .32em;
+    font-weight: 400;
+    color: #8a8a8a;
+    -webkit-text-fill-color: #8a8a8a;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    position: relative;
+    top: -0.1em;
+  }
+
+  .logo-underline {
+    width: 78px;
+    height: 1px;
+    margin: 18px auto 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  }
+
+  .tagline {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin: 20px 0 16px;
+    letter-spacing: 0.04em;
+    font-weight: 300;
+    transition: font-size .4s;
+  }
+
+  .online-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: #cfcfcf;
+    margin-bottom: 42px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  }
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px #fff, 0 0 22px rgba(255,255,255,0.6);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.82); }
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 52px;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 22px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.98rem;
+    font-weight: 500;
+    transition: all .38s cubic-bezier(.4,0,.2,1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .links a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.10) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform .75s cubic-bezier(.3,.7,.3,1);
+    pointer-events: none;
+  }
+  .links a:hover::before { transform: translateX(120%); }
+
+  .links a::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 12%; right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+    opacity: 0;
+    transition: opacity .38s;
+  }
+  .links a:hover::after { opacity: 1; }
+
+  .links a:hover {
+    border-color: var(--border-strong);
+    background: linear-gradient(180deg, rgba(255,255,255,0.085), rgba(255,255,255,0.03));
+    transform: translateY(-2px) scale(1.005);
+    box-shadow: 0 18px 44px rgba(255,255,255,0.07), 0 1px 0 rgba(255,255,255,0.10) inset;
+  }
+  .links a:active {
+    transform: translateY(0) scale(0.995);
+    transition-duration: .1s;
+  }
+
+  .links a .label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .links a .icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015));
+    color: #d0d0d0;
+    transition: all .38s;
+    flex-shrink: 0;
+  }
+  .links a .icon svg { width: 18px; height: 18px; }
+  .links a:hover .icon {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    box-shadow: 0 0 22px rgba(255,255,255,0.35);
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  .links a .arrow {
+    font-size: 1.05rem;
+    color: #5f5f5f;
+    transition: transform .38s, color .38s;
+    position: relative;
+    z-index: 1;
+  }
+  .links a:hover .arrow {
+    transform: translate(3px, -3px);
+    color: #fff;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .section-head .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16));
+  }
+  .section-head .line:last-child {
+    background: linear-gradient(90deg, rgba(255,255,255,0.16), transparent);
+  }
+  .section-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #7a7a7a;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .privates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    text-align: left;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .privates { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    transition: all .4s cubic-bezier(.4,0,.2,1);
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    padding: 1px;
+    background: linear-gradient(140deg, rgba(255,255,255,0.55), rgba(255,255,255,0.05) 35%, rgba(255,255,255,0.05) 65%, rgba(255,255,255,0.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .4s;
+    pointer-events: none;
+  }
+  .card:hover::before, .card.open::before { opacity: 1; }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    top: -40%; left: -20%;
+    width: 70%; height: 180%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.10), transparent 70%);
+    opacity: 0;
+    transition: opacity .45s;
+    pointer-events: none;
+  }
+  .card:hover::after { opacity: 1; }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 60px rgba(255,255,255,0.07), 0 12px 40px rgba(0,0,0,0.5);
+    border-color: rgba(255,255,255,0.20);
+  }
+  .card.open {
+    background: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.02));
+    box-shadow: 0 30px 80px rgba(255,255,255,0.08), 0 16px 50px rgba(0,0,0,0.6);
+    border-color: rgba(255,255,255,0.22);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 12px #fff, 0 0 24px rgba(255,255,255,0.5);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  .card .plus {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: #c8c8c8;
+    transition: all .38s cubic-bezier(.4,0,.2,1);
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.03);
+  }
+  .card:hover .plus {
+    border-color: rgba(255,255,255,0.4);
+    color: #fff;
+  }
+  .card.open .plus {
+    transform: rotate(135deg);
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    box-shadow: 0 0 18px rgba(255,255,255,0.4);
+  }
+
+  .card-badge {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: #9a9a9a;
+    background: rgba(255,255,255,0.035);
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 1;
+  }
+  .card-hint {
+    font-size: 0.78rem;
+    color: #6f6f6f;
+    margin-top: 10px;
+    transition: color .35s;
+    position: relative;
+    z-index: 1;
+    font-weight: 300;
+  }
+  .card:hover .card-hint { color: #b5b5b5; }
+
+  .content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .7s cubic-bezier(.4,0,.2,1), opacity .45s, margin-top .45s, padding-top .45s;
+    opacity: 0;
+    margin-top: 0;
+    font-size: 0.89rem;
+    line-height: 1.7;
+    color: #cfcfcf;
+    position: relative;
+    z-index: 1;
+    font-weight: 300;
+    white-space: normal;
+  }
+  .card.open .content {
+    max-height: 6000px;
+    opacity: 1;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+  }
+
+  .content h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    margin: 18px 0 6px;
+    text-transform: uppercase;
+  }
+  .content h4:first-child { margin-top: 0; }
+  .content h4 svg {
+    width: 15px;
+    height: 15px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+    opacity: .9;
+  }
+  .content p {
+    margin: 4px 0;
+    color: #c9c9c9;
+  }
+  .content p.muted { color: #9a9a9a; font-size: 0.84rem; }
+  .content .price-block {
+    margin-top: 22px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
+    text-align: center;
+  }
+  .content .price-block .price {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .content .price-block .term {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #9a9a9a;
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .content .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .content .bullet-list li {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    color: #c9c9c9;
+  }
+  .content .bullet-list li::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    margin-top: 8px;
+    flex-shrink: 0;
+    opacity: .8;
+  }
+
+  .ad-block {
+    margin-top: 44px;
+    text-align: left;
+  }
+
+  .ad-card {
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    position: relative;
+    overflow: hidden;
+    transition: padding .4s;
+  }
+
+  .ad-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    padding: 1px;
+    background: linear-gradient(140deg, rgba(255,255,255,0.45), rgba(255,255,255,0.04) 35%, rgba(255,255,255,0.04) 65%, rgba(255,255,255,0.30));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .ad-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .ad-header svg {
+    width: 18px;
+    height: 18px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 1.8;
+  }
+  .ad-header h3 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .ad-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ad-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.025);
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+  }
+  .ad-list li:hover {
+    border-color: rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.06);
+    transform: translateX(3px);
+  }
+  .ad-list .ad-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #eaeaea;
+    letter-spacing: 0.02em;
+  }
+  .ad-list .ad-name .check {
+    color: #fff;
+    font-size: 0.9rem;
+    opacity: .9;
+  }
+  .ad-list .ad-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86rem;
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ad-list .ad-price .usd {
+    color: #8f8f8f;
+    font-weight: 400;
+    font-size: 0.78rem;
+    margin-left: 4px;
+  }
+
+  .ad-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 26px 0 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .ad-subtitle svg {
+    width: 15px;
+    height: 15px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 1.8;
+  }
+
+  .ad-extra {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ad-extra li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #cfcfcf;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all .3s;
+  }
+  .ad-extra li:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .ad-extra li .emoji {
+    font-size: 1rem;
+    line-height: 1.3;
+    flex-shrink: 0;
+  }
+  .ad-extra li strong {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .ad-ban {
+    margin-top: 22px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px dashed rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.025);
+  }
+  .ad-ban .ban-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .ad-ban ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ad-ban ul li {
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.03);
+    color: #c9c9c9;
+  }
+
+  .ad-pay {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.86rem;
+    color: #d0d0d0;
+    flex-wrap: wrap;
+  }
+  .ad-pay .pay-label {
+    white-space: nowrap;
+  }
+  .ad-pay .pay-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pay-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+    transition: all .3s;
+  }
+  .pay-item:hover {
+    border-color: rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.08);
+    transform: translateY(-1px);
+  }
+  .pay-item .pay-symbol {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+  .pay-item .pay-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: #9a9a9a;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .ad-notes {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ad-notes .note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    font-size: 0.84rem;
+    color: #e0e0e0;
+    font-weight: 500;
+  }
+  .ad-notes .note .emoji {
+    font-size: 1rem;
+  }
+
+  .footer {
+    margin-top: 60px;
+    font-size: 0.74rem;
+    color: #4d4d4d;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .footer span { color: #9a9a9a; }
+</style>
+</head>
+<body>
+
+  <div class="view-switch" role="group" aria-label="Режим отображения">
+    <button id="btn-pc" class="active" type="button">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      ПК
+    </button>
+    <button id="btn-mobile" type="button">
+      <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+      Телефон
+    </button>
+  </div>
+
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-vignette"></div>
+  <div class="bg-noise"></div>
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <div class="container">
+
+    <div class="logo-wrap reveal d1">
+      <div class="logo">
+        hvojik <span class="sep">/</span> <span class="sub">info</span>
+      </div>
+      <div class="logo-underline"></div>
+    </div>
+
+    <div class="tagline reveal d2">Полезная информация · приватки · контакты</div>
+
+    <div class="online-pill reveal d2">
+      <span class="online-dot"></span>
+      <span>Онлайн 8:00–23:00 МСК</span>
+    </div>
+
+    <div class="links">
+      <a class="reveal d3" href="https://t.me/hvojik" target="_blank" rel="noopener">
+        <span class="label">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4L2 11l7 2.5L11 21l3.5-5.5L21 4z"/>
+              <path d="M9 13.5L21 4"/>
+            </svg>
+          </span>
+          <span>Связь со мной</span>
+        </span>
+        <span class="arrow">↗</span>
+      </a>
+
+      <a class="reveal d4" href="https://t.me/otzivihvojik" target="_blank" rel="noopener">
+        <span class="label">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l2.7 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.2 6.5 20.2l1.1-6.2L3 9.6l6.3-.9L12 3z"/>
+            </svg>
+          </span>
+          <span>Мои отзывы</span>
+        </span>
+        <span class="arrow">↗</span>
+      </a>
+
+      <a class="reveal d5" href="https://t.me/+h3S38VbEqDYzOGFi" target="_blank" rel="noopener">
+        <span class="label">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11v2a1 1 0 001 1h2l4 4V6l-4 4H4a1 1 0 00-1 1z"/>
+              <path d="M14 8.5a5 5 0 010 7"/>
+              <path d="M17 6a8.5 8.5 0 010 12"/>
+            </svg>
+          </span>
+          <span>Мой канал по заработку</span>
+        </span>
+        <span class="arrow">↗</span>
+      </a>
+    </div>
+
+    <div class="section-head reveal d6">
+      <div class="line"></div>
+      <div class="section-title">Приватки</div>
+      <div class="line"></div>
+    </div>
+
+    <div class="privates">
+      <div class="card reveal d7" onclick="this.classList.toggle('open')">
+        <div class="card-head">
+          <div class="card-title"><span class="dot"></span>PREMIUM</div>
+          <div class="plus">+</div>
+        </div>
+        <div class="card-badge">нажми, чтобы открыть</div>
+        <div class="card-hint">Полный доступ · обновления раз в неделю</div>
+
+        <div class="content">
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg>
+            Открытие привата PREMIUM
+          </h4>
+          <p class="muted">Наконец-то открыл второй приват для вас, но что же внутри?</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+            FunPay и PlayerOK
+          </h4>
+          <p>Более 1000 поставщиков, более 30 отборочных темок, гайд как поднять отзывы, и темки с которых лично я делаю 3–4к₽/день</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            РКО
+          </h4>
+          <p>Какие расходы, как делать 100к/месяц, 2 способа откуда искать людей и даже полный расписанный гайд как их прогревать, а так же как оформить аккаунт и сделать отзывы</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+            Траффик
+          </h4>
+          <p>Где брать лидов, как заливать, как открыть тиму и делать 1к$/месяц ничего не делая</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+            Как развить и создать ТГК
+          </h4>
+          <p>На своём опыте рассказываю как сделать такой же тгк, инфа которая стоит тысячи</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Как делать на чате 50к/месяц оффлайн
+          </h4>
+          <p>Как развить чат, где искать клиентов, всё рассказал, у самого был опыт с 3 огромными чатами по 20к+</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+            Как покупать ТГ Прем дешевле чем на Fragment
+          </h4>
+          <p>Инфа которую продают от 1к₽, её нету в открытых источниках, можно оплатить хоть русской картой, всё легально</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/></svg>
+            Сливы топ приваток
+          </h4>
+          <p>Приватка мансори за 5к, приватка аксизи и много других, тут</p>
+
+          <div class="price-block">
+            <div class="price">Месяц — 1249₽ · Навсегда — 1699₽</div>
+            <div class="term">обновления минимум раз в неделю</div>
+          </div>
+
+          <ul class="bullet-list" style="margin-top:16px;">
+            <li>Если не окупите её за неделю — лично помогу вам</li>
+            <li>Без проигрышный вариант, окуп гарантированно</li>
+            <li>Так чего ты медлишь?</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card reveal d8" onclick="this.classList.toggle('open')">
+        <div class="card-head">
+          <div class="card-title"><span class="dot"></span>BASIC</div>
+          <div class="plus">+</div>
+        </div>
+        <div class="card-badge">нажми, чтобы открыть</div>
+        <div class="card-hint">Поставщики · темки · плагины</div>
+
+        <div class="content">
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg>
+            Поставщики
+          </h4>
+          <p>Примерно 1500 разных поставщиков товаров: Chat GPT, Верифы номеров Gemini AI, Почты всех видов, Roblox, YouTube, Exitlag, CS2, Fortnite, Steam, Standoff, TG premium/stats/account, Avito, CapCut, Крипта, Накрутка, Grok, Spotify, Netflix, Kursor, Minecraft, FunPay/Playerok, Rust, Brawl Stars, Call of Duty, Claude, PUBG, PlayStation, TikTok, Dota, eSIM, WT, Rockstar Games, GitHub и многое другое</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+            Темки
+          </h4>
+          <p>Под 150 разных темок: по FunPay/PlayerOk, Lolz, разные связки на доход 100к в месяц+</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M14 4l-2 6h6l-8 10 2-7H6z"/></svg>
+            Плагины
+          </h4>
+          <p>150+ полезных плагинов: Auto Star, Auto SMM и все виды всех плагинов</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 20v-2a4 4 0 00-3-3.87"/></svg>
+            Чат для единомышленников
+          </h4>
+          <p>Очень ценный чат где сидят такие же люди как вы, которые могут помочь/подсказать постава/дать совет</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+            Куча другой полезной инфы
+          </h4>
+          <p>Гайд на вбив, паспорта, вериф фрагмента, куча гайдов, халява, боты, крипта, софты и т.д.</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+            Гайд на автоматизацию
+          </h4>
+          <p>Как автоматизировать ваши товары</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Как зарабатывать на создании чата 1к$ в месяц
+          </h4>
+          <p>Основные термины, где искать клиентов, как развить чат</p>
+
+          <h4>
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+            Как зарабатывать на траффике 1к$+
+          </h4>
+          <p>То что другие продают за 1500₽ + слил в мою приватку</p>
+
+          <div class="price-block">
+            <div class="price">999₽</div>
+            <div class="term">срок: навсегда</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-block reveal d9">
+      <div class="section-head">
+        <div class="line"></div>
+        <div class="section-title">Прайс рекламы</div>
+        <div class="line"></div>
+      </div>
+
+      <div class="ad-card">
+        <div class="ad-header">
+          <svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h2l4 4V6l-4 4H4a1 1 0 00-1 1z"/><path d="M14 8.5a5 5 0 010 7"/><path d="M17 6a8.5 8.5 0 010 12"/></svg>
+          <h3>Реклама в канале</h3>
+        </div>
+
+        <ul class="ad-list">
+          <li>
+            <span class="ad-name"><span class="check">✅</span> 12 HOURS</span>
+            <span class="ad-price">699₽ <span class="usd">/ 8.5$</span></span>
+          </li>
+          <li>
+            <span class="ad-name"><span class="check">✅</span> 24 HOURS</span>
+            <span class="ad-price">999₽ <span class="usd">/ 12$</span></span>
+          </li>
+          <li>
+            <span class="ad-name"><span class="check">✅</span> 48 HOURS</span>
+            <span class="ad-price">1299₽ <span class="usd">/ 15$</span></span>
+          </li>
+          <li>
+            <span class="ad-name"><span class="check">✅</span> 72 HOURS</span>
+            <span class="ad-price">1499₽ <span class="usd">/ 18$</span></span>
+          </li>
+          <li>
+            <span class="ad-name"><span class="check">✅</span> НАВСЕГДА</span>
+            <span class="ad-price">2499₽ <span class="usd">/ 29$</span></span>
+          </li>
+        </ul>
+
+        <div class="ad-subtitle">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+          Дополнительные услуги
+        </div>
+
+        <ul class="ad-extra">
+          <li><span class="emoji">🔥</span> <span><strong>Напоминание</strong> — 200₽ / 3$</span></li>
+          <li><span class="emoji">🔥</span> <span><strong>Закреп</strong> — 100₽ / 1.5$ на 12 часов</span></li>
+          <li><span class="emoji">🔥</span> <span><strong>Креативный пост</strong> лично от меня — 150₽ / 2$</span></li>
+        </ul>
+
+        <div class="ad-ban">
+          <div class="ban-title"><span>🚫</span> Не рекламирую</div>
+          <ul>
+            <li>Контент 18+</li>
+            <li>Чернуха</li>
+            <li>Казино</li>
+            <li>Ставки на спорт</li>
+          </ul>
+        </div>
+
+        <div class="ad-pay">
+          <span class="pay-label">Могу принять:</span>
+          <span class="pay-badges">
+            <span class="pay-item">
+              <span class="pay-symbol">₽</span>
+              <span class="pay-name">RUB</span>
+            </span>
+            <span class="pay-item">
+              <span class="pay-symbol">$</span>
+              <span class="pay-name">USD</span>
+            </span>
+            <span class="pay-item">
+              <span class="pay-symbol">₮</span>
+              <span class="pay-name">USDT</span>
+            </span>
+            <span class="pay-item">
+              <span class="pay-symbol">★</span>
+              <span class="pay-name">TG Stars</span>
+            </span>
+          </span>
+        </div>
+
+        <div class="ad-notes">
+          <div class="note"><span class="emoji">🚀</span> Ваш пост простоит в топе целых 2 часа</div>
+          <div class="note"><span class="emoji">🚀</span> Реклама раз в 24 часа</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer reveal d10">© <span>hvojik</span> · info</div>
+  </div>
+
+<script>
+  // ===== ПЕРЕКЛЮЧАТЕЛЬ ПК / ТЕЛЕФОН =====
+  const btnPc = document.getElementById('btn-pc');
+  const btnMobile = document.getElementById('btn-mobile');
+
+  function setView(mode) {
+    if (mode === 'mobile') {
+      document.body.classList.add('mobile-view');
+      btnMobile.classList.add('active');
+      btnPc.classList.remove('active');
+    } else {
+      document.body.classList.remove('mobile-view');
+      btnPc.classList.add('active');
+      btnMobile.classList.remove('active');
+    }
+    // пересчёт фона под новые размеры
+    resize();
+  }
+
+  btnPc.addEventListener('click', () => setView('pc'));
+  btnMobile.addEventListener('click', () => setView('mobile'));
+
+  // ===== ПЛОТНЫЙ ИНТЕРАКТИВНЫЙ ФОН =====
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const mouse = { x: -9999, y: -9999, active: false };
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * window.devicePixelRatio;
+    canvas.height = H * window.devicePixelRatio;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    initParticles();
+  }
+
+  function initParticles() {
+    const count = Math.min(220, Math.floor((W * H) / 7000));
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 1.6 + 0.6
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (mouse.active) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        const radius = 180;
+        if (dist < radius && dist > 0.01) {
+          const force = (radius - dist) / radius;
+          p.x += (dx / dist) * force * 2.2;
+          p.y += (dy / dist) * force * 2.2;
+        }
+      }
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.fill();
+    }
+
+    const linkDist = 150;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < linkDist) {
+          const alpha = (1 - dist / linkDist) * 0.20;
+          ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    if (mouse.active) {
+      const cursorRadius = 220;
+      for (const p of particles) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < cursorRadius) {
+          const alpha = (1 - dist / cursorRadius) * 0.45;
+          ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+
+  const glow = document.getElementById('cursor-glow');
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = true;
+    glow.style.opacity = '1';
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  });
+  window.addEventListener('mouseleave', () => {
+    mouse.active = false;
+    glow.style.opacity = '0';
+  });
+  window.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    mouse.x = t.clientX;
+    mouse.y = t.clientY;
+    mouse.active = true;
+    glow.style.opacity = '1';
+    glow.style.left = t.clientX + 'px';
+    glow.style.top = t.clientY + 'px';
+  }, { passive: true });
+  window.addEventListener('touchend', () => {
+    mouse.active = false;
+    glow.style.opacity = '0';
+  });
+
+  window.addEventListener('click', (e) => {
+    const ripple = document.createElement('div');
+    ripple.className = 'click-ripple';
+    ripple.style.left = e.clientX + 'px';
+    ripple.style.top = e.clientY + 'px';
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 900);
+  });
+</script>
+</body>
+</html>
